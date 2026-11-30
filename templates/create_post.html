@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Post - InstaClone</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #fafafa; color: #262626; }
+        nav { background: #fff; border-bottom: 1px solid #dbdbdb; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 22px; font-weight: 700; text-decoration: none; color: #262626; }
+        .nav-links { display: flex; gap: 16px; }
+        .nav-links a { text-decoration: none; color: #262626; font-size: 14px; font-weight: 500; }
+        .card { background: #fff; border: 1px solid #dbdbdb; border-radius: 8px; padding: 28px; max-width: 440px; margin: 40px auto; }
+        h2 { font-size: 20px; margin-bottom: 18px; }
+        label { display: block; font-size: 13px; color: #555; margin-bottom: 6px; }
+        input[type="file"], textarea { width: 100%; padding: 10px; margin-bottom: 16px; border: 1px solid #dbdbdb; border-radius: 4px; background: #fafafa; font-size: 14px; }
+        button { width: 100%; padding: 10px; background: #0095f6; color: #fff; border: none; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'home' %}" class="logo">InstaClone</a>
+        <div class="nav-links">
+            <a href="{% url 'home' %}">Feed</a>
+            <a href="{% url 'profile' %}">Profile</a>
+        </div>
+    </nav>
+
+    <div class="card">
+        <h2>Create New Post</h2>
+        <form method="POST" action="{% url 'create_post' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            <label for="post_file">Photo or Video</label>
+            <input type="file" name="post_file" id="post_file" required>
+            <label for="caption">Caption</label>
+            <textarea name="caption" id="caption" rows="3" placeholder="Write a caption..."></textarea>
+            <button type="submit">Share Post</button>
+        </form>
+    </div>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Feed - InstaClone</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #fafafa; color: #262626; }
+        nav { background: #fff; border-bottom: 1px solid #dbdbdb; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 10; }
+        .logo { font-size: 22px; font-weight: 700; text-decoration: none; color: #262626; }
+        .nav-links { display: flex; gap: 16px; align-items: center; }
+        .nav-links a { text-decoration: none; color: #262626; font-size: 14px; font-weight: 500; }
+        .nav-links a.btn { background: #0095f6; color: #fff; padding: 6px 14px; border-radius: 6px; }
+        .container { max-width: 520px; margin: 24px auto; padding: 0 12px; }
+        .post-card { background: #fff; border: 1px solid #dbdbdb; border-radius: 8px; margin-bottom: 24px; overflow: hidden; }
+        .post-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; }
+        .post-author { font-weight: 600; font-size: 14px; }
+        .post-author span { color: #8e8e8e; font-weight: 400; margin-left: 4px; }
+        .follow-btn { text-decoration: none; font-size: 13px; font-weight: 600; color: #0095f6; }
+        .post-media { width: 100%; max-height: 540px; object-fit: cover; display: block; background: #000; }
+        .post-body { padding: 12px 16px; }
+        .actions { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+        .like-btn { text-decoration: none; color: #262626; font-weight: 600; font-size: 14px; }
+        .likes-count { font-size: 14px; font-weight: 600; color: #262626; }
+        .caption { font-size: 14px; margin-bottom: 10px; line-height: 1.4; }
+        .comments { border-top: 1px solid #efefef; padding-top: 8px; margin-top: 8px; }
+        .comment { font-size: 13px; margin-bottom: 4px; }
+        .comment strong { margin-right: 6px; }
+        .comment-form { display: flex; border-top: 1px solid #efefef; padding: 8px 16px; gap: 8px; }
+        .comment-form input { flex: 1; border: none; outline: none; font-size: 14px; }
+        .comment-form button { background: none; border: none; color: #0095f6; font-weight: 600; cursor: pointer; font-size: 14px; }
+        .empty { text-align: center; color: #8e8e8e; padding: 48px 16px; }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{% url 'home' %}" class="logo">InstaClone</a>
+        <div class="nav-links">
+            <a href="{% url 'create_post' %}" class="btn">+ New Post</a>
+            <a href="{% url 'profile' %}">Profile</a>
+            <a href="{% url 'login' %}">Login</a>
+            <a href="{% url 'logout' %}">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% for post in posts %}
+        <div class="post-card">
+            <div class="post-header">
+                <div class="post-author">
+                    {{ post.post_user.fullname }}
+                    <span>@{{ post.post_user.username }}</span>
+                </div>
+                <a href="{% url 'follow_user' post.post_user.id %}" class="follow-btn">Follow / Unfollow</a>
+            </div>
+
+            {% if post.post_file %}
+            <img src="{{ post.post_file.url }}" alt="Post image" class="post-media">
+            {% endif %}
+
+            <div class="post-body">
+                <div class="actions">
+                    <a href="{% url 'like_post' post.post_id %}" class="like-btn">&#9825; Like</a>
+                    <span class="likes-count">{{ post.like_set.count }} likes</span>
+                </div>
+
+                {% if post.post_caption %}
+                <p class="caption"><strong>{{ post.post_user.username }}</strong> {{ post.post_caption }}</p>
+                {% endif %}
+
+                <div class="comments">
+                    {% for c in post.comment_set.all %}
+                    <p class="comment"><strong>{{ c.comment_user.username }}</strong>{{ c.comment_text }}</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'add_comment' post.post_id %}" class="comment-form">
+                {% csrf_token %}
+                <input type="text" name="comment_text" placeholder="Add a comment..." required>
+                <button type="submit">Post</button>
+            </form>
+        </div>
+        {% empty %}
+        <div class="empty">
+            <p>No posts yet. <a href="{% url 'create_post' %}">Create the first post</a>!</p>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>
