@@ -41,12 +41,3 @@ class Comment(models.Model):
 
     def __str__(self):
         return self.comment_user.fullname+' - '+self.comment_text
-
-
-class Follow(models.Model):
-    follow_id=models.AutoField(primary_key=True)
-    follow_user=models.ForeignKey(User,on_delete=models.CASCADE,related_name='following')
-    follow_target=models.ForeignKey(User,on_delete=models.CASCADE,related_name='followers')
-
-    def __str__(self):
-        return self.follow_user.fullname+' -> '+self.follow_target.fullname

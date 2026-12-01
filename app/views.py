@@ -2,7 +2,8 @@ from django.shortcuts import render
 
 # Create your views here.
 from django.shortcuts import render,redirect,get_object_or_404
-from .models import User,Post,Like,Comment,Follow
+from django.views.decorators.http import require_POST
+from .models import User,Post,Like,Comment
 
 # Create your views here.
 def register(request):
@@ -46,13 +47,9 @@ def profile(request):
         return redirect('/login')
     userobj=get_object_or_404(User,id=user_id)
     posts=Post.objects.filter(post_user=userobj).order_by('-post_id')
-    followers_count=Follow.objects.filter(follow_target=userobj).count()
-    following_count=Follow.objects.filter(follow_user=userobj).count()
     return render(request,'profile.html',{
         'user':userobj,
         'posts':posts,
-        'followers_count':followers_count,
-        'following_count':following_count,
     })
 
 
@@ -77,6 +74,16 @@ def create_post(request):
         p.save()
         return redirect('home')
     return render(request,'create_post.html')
+
+
+@require_POST
+def delete_post(request,post_id):
+    user_id = request.session.get('user_id')
+    if not user_id:
+        return redirect('/login')
+    post=get_object_or_404(Post,post_id=post_id,post_user_id=user_id)
+    post.delete()
+    return redirect('profile')
 
 
 def like_post(request,post_id):
@@ -109,22 +116,4 @@ def add_comment(request,post_id):
         c.comment_post=post
         c.comment_text=text
         c.save()
-    return redirect('home')
-
-
-def follow_user(request,user_id):
-    current_id = request.session.get('user_id')
-    if not current_id:
-        return redirect('/login')
-    userobj=get_object_or_404(User,id=current_id)
-    target=get_object_or_404(User,id=user_id)
-    if target != userobj:
-        existing=Follow.objects.filter(follow_user=userobj,follow_target=target).first()
-        if existing:
-            existing.delete()
-        else:
-            f=Follow()
-            f.follow_user=userobj
-            f.follow_target=target
-            f.save()
     return redirect('home')
